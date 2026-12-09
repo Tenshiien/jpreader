@@ -1,0 +1,57 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 解压网页资源
+        run: |
+          mkdir -p www
+          unzip -o -q www.zip -d www
+          ls www | head
+
+      - name: 安装依赖
+        run: |
+          npm install
+          npx cap add ios || true
+          npx cap sync ios
+
+      - name: 编译（不签名）
+        run: |
+          cd ios/App
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 打包成 ipa
+        run: |
+          APP_PATH=$(find ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "找到: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r jpreader-unsigned.ipa Payload
+          ls -lh jpreader-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jpreader-unsigned-ipa
+          path: jpreader-unsigned.ipa
+          retention-days: 30
