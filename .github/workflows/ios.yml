@@ -34,7 +34,8 @@ jobs:
           grep -q AVFoundation $APP || perl -0pi -e 's/import UIKit/import UIKit\nimport AVFoundation/' $APP
           grep -q AVAudioSession $APP || perl -0pi -e 's/(func application\([^\n]*didFinishLaunchingWithOptions[^\n]*\{)/$1\n        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)/' $APP
           grep -n AVFoundation $APP | head -3
-          grep -n AVAudioSession $APP | head -3      - name: 编译（不签名）
+          grep -n AVAudioSession $APP | head -3
+      - name: 编译（不签名）
         run: |
           cd ios/App
           xcodebuild \
