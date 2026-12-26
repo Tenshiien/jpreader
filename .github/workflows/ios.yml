@@ -28,6 +28,25 @@ jobs:
           npx cap sync ios
           ls ios/App
 
+      - name: 允许静音键下播放（AVAudioSession）
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'ios/App/App/AppDelegate.swift'
+          s = io.open(p, encoding='utf-8').read()
+          if 'AVAudioSession' not in s:
+              if 'import AVFoundation' not in s:
+                  s = s.replace('import UIKit', 'import UIKit\nimport AVFoundation', 1)
+              lines = s.split('\n')
+              for i, ln in enumerate(lines):
+                  if 'didFinishLaunchingWithOptions' in ln and '{' in ln:
+                      lines.insert(i + 1, '        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])')
+                      lines.insert(i + 2, '        try? AVAudioSession.sharedInstance().setActive(true)')
+                      break
+              s = '\n'.join(lines)
+              io.open(p, 'w', encoding='utf-8').write(s)
+          print(open(p).read()[:400])
+          PY
       - name: 编译（不签名）
         run: |
           cd ios/App
