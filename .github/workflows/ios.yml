@@ -21,6 +21,13 @@ jobs:
           unzip -o -q www.zip -d www
           ls www | head
 
+      - name: 下载整本书音频（Release 附件）
+        run: |
+          if [ -f www/book-audio.zip ]; then unzip -q -o www/book-audio.zip -d www; fi
+          curl -L -sS -o audio.zip "https://github.com/Tenshiien/jpreader/releases/download/audio-v1/book-audio.zip" || true
+          if [ -s audio.zip ] && unzip -tq audio.zip >/dev/null 2>&1; then unzip -q -o audio.zip -d www; echo "audio ok"; else echo "audio zip not available yet"; fi
+          ls www/audio 2>/dev/null | wc -l
+
       - name: 安装依赖
         run: |
           npm install
