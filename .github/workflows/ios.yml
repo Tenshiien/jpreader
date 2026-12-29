@@ -28,6 +28,12 @@ jobs:
           npx cap sync ios
           ls ios/App
 
+      - name: 麦克风权限说明（朗读录音）
+        run: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSMicrophoneUsageDescription" $PL >/dev/null 2>&1 || true
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 用于朗读录音，和原音对比" $PL
+          /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" $PL
       - name: 允许静音键下播放（AVAudioSession）
         run: |
           APP=ios/App/App/AppDelegate.swift
